@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MyTimerApp.Core/MyTimerApp.Core.csproj" />
+  <Project Path="MyTimerApp.Test/MyTimerApp.Test.csproj" />
+  <Project Path="MyTimerApp.Wpf/MyTimerApp.Wpf.csproj" />
+</Solution>
