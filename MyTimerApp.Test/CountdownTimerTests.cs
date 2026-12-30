@@ -1,5 +1,4 @@
 ﻿using Timer = global::MyTimerApp.Core.CountdownTimer;
-
 namespace MyTimerApp.Test;
 
 public class CountdownTimerTests

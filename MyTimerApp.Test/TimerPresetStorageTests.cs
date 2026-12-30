@@ -1,5 +1,4 @@
 ﻿using MyTimerApp.Core;
-
 namespace MyTimerApp.Test;
 
 public class TimerPresetStorageTests : IDisposable

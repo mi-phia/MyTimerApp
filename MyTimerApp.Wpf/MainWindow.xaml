@@ -32,7 +32,9 @@
                             Text="00"
                             MaxLength="2"
                             FontSize="18"
-                            TextAlignment="Center"/>
+                            TextAlignment="Center"
+                            PreviewMouseLeftButtonDown="TimeInput_PreviewMouseLeftButtonDown"
+                            GotKeyboardFocus="TimeInput_GotKeyboardFocus"/>
                     </StackPanel>
 
                     <StackPanel Width="70">
@@ -42,7 +44,9 @@
                             Text="25"
                             MaxLength="2"
                             FontSize="18"
-                            TextAlignment="Center"/>
+                            TextAlignment="Center"
+                            PreviewMouseLeftButtonDown="TimeInput_PreviewMouseLeftButtonDown"
+                            GotKeyboardFocus="TimeInput_GotKeyboardFocus"/>
                     </StackPanel>
 
                     <StackPanel Width="70">
@@ -52,7 +56,9 @@
                             Text="00"
                             MaxLength="2"
                             FontSize="18"
-                            TextAlignment="Center"/>
+                            TextAlignment="Center"
+                            PreviewMouseLeftButtonDown="TimeInput_PreviewMouseLeftButtonDown"
+                            GotKeyboardFocus="TimeInput_GotKeyboardFocus"/>
                     </StackPanel>
 
                 </StackPanel>
