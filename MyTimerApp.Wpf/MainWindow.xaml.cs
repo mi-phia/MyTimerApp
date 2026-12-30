@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using System.Windows.Threading;
 using AppTimer = global::MyTimerApp.Core.CountdownTimer;
 
@@ -28,14 +29,34 @@ namespace MyTimerApp.Wpf
             InitializeComponent();
 
             // 時間設定一覧の読み込み
-            _presets = _presetStorage.Load();
-            PresetComboBox.ItemsSource = _presets;
+            LoadPresets();
 
             // 画面更新のイベントを登録
             _displayTimer.Tick += DisplayTimer_Tick;
 
             UpdateTimeDisplay();
             UpdateButtonStates();
+        }
+
+        // 設定時間を読み込む
+        private void LoadPresets()
+        {
+            try
+            {
+                _presets = _presetStorage.Load();
+            }
+            catch (InvalidDataException ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "設定ファイルの読み込み",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                _presets = new();
+            }
+
+            PresetComboBox.ItemsSource = _presets;
         }
 
 
@@ -112,6 +133,13 @@ namespace MyTimerApp.Wpf
         // 選択した設定を更新する
         private void UpdatePresetButton_Click(object sender, RoutedEventArgs e)
         {
+            // 計測中は編集しない
+            if (_timer.IsRunning)
+            {
+                MessageBox.Show("計測中は設定を編集できません。");
+                return;
+            }
+
             // 選択されている設定を取得
             if (PresetComboBox.SelectedItem is not MyTimerApp.Core.TimerPreset preset)
             {
@@ -162,6 +190,13 @@ namespace MyTimerApp.Wpf
             // 一覧の表示を更新
             PresetComboBox.Items.Refresh();
             PresetComboBox.SelectedItem = preset;
+
+            // 編集後の時間でタイマーを作り直す
+            _timer = new AppTimer(preset.Duration);
+
+            // 時間表示とボタンの状態を更新
+            UpdateTimeDisplay();
+            UpdateButtonStates();
 
             MessageBox.Show("設定を更新しました。");
         }
@@ -238,6 +273,7 @@ namespace MyTimerApp.Wpf
             UpdateTimeDisplay();
             UpdateButtonStates();
         }
+
 
 
         // 設定時間の変更
@@ -339,7 +375,9 @@ namespace MyTimerApp.Wpf
 
             PresetComboBox.IsEnabled = canEditDuration;
             SavePresetButton.IsEnabled = canEditDuration;
-
+            PresetNameInput.IsEnabled = canEditDuration;
+            UpdatePresetButton.IsEnabled =
+                canEditDuration && PresetComboBox.SelectedItem != null;
             DeletePresetButton.IsEnabled =
                 canEditDuration && PresetComboBox.SelectedItem != null;
         }

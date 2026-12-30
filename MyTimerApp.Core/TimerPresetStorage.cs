@@ -15,12 +15,16 @@ namespace MyTimerApp.Core
 
 
         // コンストラクター
-        public TimerPresetStorage()
+        public TimerPresetStorage(string? directoryPath = null)
         {
-            string directoryPath = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData),
-                "MyTimerApp");
+            // 引数がない場合、デフォルトの位置にフォルダーを作成する
+            if (string.IsNullOrWhiteSpace(directoryPath))
+            {
+                directoryPath = Path.Combine(
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder.LocalApplicationData),
+                    "MyTimerApp");
+            }
 
             Directory.CreateDirectory(directoryPath);
 
@@ -51,8 +55,23 @@ namespace MyTimerApp.Core
 
             string json = File.ReadAllText(_filePath);
 
-            return JsonSerializer.Deserialize<List<TimerPreset>>(json)
-                ?? new List<TimerPreset>();
+            try
+            {
+                return JsonSerializer.Deserialize<List<TimerPreset>>(json)
+                    ?? new List<TimerPreset>();
+            }
+            catch (JsonException ex)
+            {
+                // 壊れたファイルを別名で保存する
+                string backupPath =
+                    $"{_filePath}.{DateTime.Now:yyyyMMddHHmmssfff}.bak";
+
+                File.Move(_filePath, backupPath);
+
+                throw new InvalidDataException(
+                    $"設定ファイルを読み込めませんでした。\n退避先：{backupPath}",
+                    ex);
+            }
         }
 
     }
