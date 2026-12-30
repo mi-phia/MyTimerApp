@@ -12,6 +12,63 @@
             VerticalAlignment="Center"
             Width="280">
 
+            <!-- 設定時間 -->
+            <StackPanel Margin="0,0,0,20">
+
+                <TextBlock
+                    Text="設定時間"
+                    FontSize="16"
+                    HorizontalAlignment="Center"/>
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,8,0,0">
+
+                    <StackPanel Width="70">
+                        <TextBlock Text="時" HorizontalAlignment="Center"/>
+                        <TextBox
+                            x:Name="HoursInput"
+                            Text="00"
+                            MaxLength="2"
+                            FontSize="18"
+                            TextAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Width="70">
+                        <TextBlock Text="分" HorizontalAlignment="Center"/>
+                        <TextBox
+                            x:Name="MinutesInput"
+                            Text="25"
+                            MaxLength="2"
+                            FontSize="18"
+                            TextAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Width="70">
+                        <TextBlock Text="秒" HorizontalAlignment="Center"/>
+                        <TextBox
+                            x:Name="SecondsInput"
+                            Text="00"
+                            MaxLength="2"
+                            FontSize="18"
+                            TextAlignment="Center"/>
+                    </StackPanel>
+
+                </StackPanel>
+
+                <Button
+                    x:Name="SetTimeButton"
+                    Content="時間を設定"
+                    Width="150"
+                    Height="30"
+                    HorizontalAlignment="Center"
+                    Margin="0,10,0,0"
+                    Click="SetTimeButton_Click"/>
+
+            </StackPanel>
+
+            
             <TextBlock
                 Text="残り時間"
                 FontSize="18"
@@ -19,7 +76,7 @@
 
             <TextBlock
                 x:Name="RemainingTimeText"
-                Text="25:00"
+                Text="00:25:00"
                 FontSize="52"
                 FontWeight="Bold"
                 HorizontalAlignment="Center"/>
@@ -32,7 +89,7 @@
 
             <TextBlock
                 x:Name="ElapsedTimeText"
-                Text="00:00"
+                Text="00:00:00"
                 FontSize="28"
                 HorizontalAlignment="Center"/>
 
