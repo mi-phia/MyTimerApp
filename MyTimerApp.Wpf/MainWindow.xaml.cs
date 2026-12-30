@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Threading;
-using AppTimer = global::MyTimerApp.Core.MyTimerApp;
+using AppTimer = global::MyTimerApp.Core.CountdownTimer;
 
 namespace MyTimerApp.Wpf
 {
@@ -85,9 +85,9 @@ namespace MyTimerApp.Wpf
             // 経過時間を一度だけ取得
             int elapsedSeconds = (int)_timer.Elapsed.TotalSeconds;
 
-            // 残り時間を計算
+            // 残り時間を取得（秒未満は切り上げ）
             int remainingSeconds =
-                (int)_timer.Duration.TotalSeconds - elapsedSeconds;
+                (int)Math.Ceiling(_timer.Remaining.TotalSeconds);
 
             RemainingTimeText.Text =
                 TimeSpan.FromSeconds(remainingSeconds).ToString(@"mm\:ss");

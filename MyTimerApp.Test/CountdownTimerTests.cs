@@ -1,9 +1,10 @@
-﻿using Timer = global::MyTimerApp.Core.MyTimerApp;
+﻿using Timer = global::MyTimerApp.Core.CountdownTimer;
 
 namespace MyTimerApp.Test;
 
-public class MyTimerAppTests
+public class CountdownTimerTests
 {
+    // タイマー作成直後に、すべてのプロパティが初期状態であることを確認する。
     [Fact]
     public void InitialState_IsCorrect()
     {
@@ -13,6 +14,16 @@ public class MyTimerAppTests
         Assert.Equal(TimeSpan.FromSeconds(10), timer.Remaining);
         Assert.False(timer.IsRunning);
         Assert.False(timer.IsCompleted);
+    }
+
+    // 設定時間が0以下の場合に例外が発生することを確認する。
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Constructor_ThrowsWhenDurationIsNotPositive(int durationMilliseconds)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new Timer(TimeSpan.FromMilliseconds(durationMilliseconds)));
     }
 
     // 開始後に一時停止すると、経過時間が増えなくなることを確認する。
@@ -78,7 +89,7 @@ public class MyTimerAppTests
         Assert.False(timer.IsCompleted);
     }
 
-    // 設定時間に到達すると、終了状態になり、残り時間が0になることを確認する。
+    // 設定時間に到達すると、終了状態となり、計測中ではなくなることを確認する。
     [Fact]
     public void Timer_CompletedWhenDurationExpires()
     {
@@ -88,6 +99,7 @@ public class MyTimerAppTests
 
         System.Threading.Thread.Sleep(300);
 
+        Assert.False(timer.IsRunning);
         Assert.True(timer.IsCompleted);
         Assert.Equal(TimeSpan.Zero, timer.Remaining);
         Assert.Equal(TimeSpan.FromMilliseconds(200), timer.Elapsed);

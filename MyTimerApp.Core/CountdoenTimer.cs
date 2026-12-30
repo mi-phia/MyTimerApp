@@ -2,7 +2,7 @@
 
 namespace MyTimerApp.Core
 {
-    public class MyTimerApp
+    public class CountdownTimer
     {
         // 時間計測用
         private readonly Stopwatch _stopwatch = new();
@@ -27,14 +27,14 @@ namespace MyTimerApp.Core
         public TimeSpan Remaining => Duration - Elapsed;
 
         // 計測中かどうか
-        public bool IsRunning => _stopwatch.IsRunning;
+        public bool IsRunning => _stopwatch.IsRunning && !IsCompleted;
 
         // 終了したかどうか
         public bool IsCompleted => _stopwatch.Elapsed >= Duration;
 
 
         // コンストラクター
-        public MyTimerApp(TimeSpan duration)
+        public CountdownTimer(TimeSpan duration)
         {
             // 設定時間が0以下の場合はエラーにする
             if (duration <= TimeSpan.Zero)
