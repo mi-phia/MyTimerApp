@@ -105,27 +105,65 @@ namespace MyTimerApp.Wpf
                 return;
             }
 
+            // 時・分・秒を整数に変換
+            if (!int.TryParse(HoursInput.Text, out int hours) ||
+                !int.TryParse(MinutesInput.Text, out int minutes) ||
+                !int.TryParse(SecondsInput.Text, out int seconds))
+            {
+                MessageBox.Show("時・分・秒には整数を入力してください。");
+                return;
+            }
+
+            // 入力範囲を確認
+            if (hours < 0 || hours > 99 ||
+                minutes < 0 || minutes > 59 ||
+                seconds < 0 || seconds > 59)
+            {
+                MessageBox.Show("時間は0～99、分と秒は0～59で入力してください。");
+                return;
+            }
+
+            // すべて0の場合は保存しない
+            if (hours == 0 && minutes == 0 && seconds == 0)
+            {
+                MessageBox.Show("設定時間は1秒以上にしてください。");
+                return;
+            }
+
             // 新しい設定を作成
             var preset = new MyTimerApp.Core.TimerPreset
             {
                 Name = name,
-                Duration = _timer.Duration
+                Duration = new TimeSpan(hours, minutes, seconds)
             };
 
             // 設定一覧に追加
             _presets.Add(preset);
 
             // JSONファイルに保存
-            _presetStorage.Save(_presets);
+            try
+            {
+                _presetStorage.Save(_presets);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // 保存に失敗した設定を一覧から取り除く
+                _presets.Remove(preset);
+
+                MessageBox.Show(
+                    $"設定を保存できませんでした。\n{ex.Message}",
+                    "設定の保存",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                return;
+            }
 
             // 画面の一覧を更新
             PresetComboBox.Items.Refresh();
 
             // 保存した設定を選択
             PresetComboBox.SelectedItem = preset;
-
-            // 名前入力欄を空にする
-            PresetNameInput.Clear();
 
             MessageBox.Show("設定を保存しました。");
         }
@@ -180,12 +218,33 @@ namespace MyTimerApp.Wpf
                 return;
             }
 
+            // 変更前の設定を保存しておく
+            string oldName = preset.Name;
+            TimeSpan oldDuration = preset.Duration;
+
             // 選択した設定の内容を変更
             preset.Name = name;
             preset.Duration = new TimeSpan(hours, minutes, seconds);
 
             // JSONファイルに保存
-            _presetStorage.Save(_presets);
+            try
+            {
+                _presetStorage.Save(_presets);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // 保存に失敗した場合は変更前の状態に戻す
+                preset.Name = oldName;
+                preset.Duration = oldDuration;
+
+                MessageBox.Show(
+                    $"設定を更新できませんでした。\n{ex.Message}",
+                    "設定の更新",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                return;
+            }
 
             // 一覧の表示を更新
             PresetComboBox.Items.Refresh();
@@ -230,14 +289,33 @@ namespace MyTimerApp.Wpf
                 return;
             }
 
-            // 選択を解除
+            // 削除後の設定一覧を一時的に作成
+            var temporaryPresets =
+                new List<MyTimerApp.Core.TimerPreset>(_presets);
+
+            temporaryPresets.Remove(preset);
+
+            // JSONファイルに保存
+            try
+            {
+                _presetStorage.Save(temporaryPresets);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(
+                    $"設定を削除できませんでした。\n{ex.Message}",
+                    "設定の削除",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                return;
+            }
+
+            // 保存成功後に選択を解除
             PresetComboBox.SelectedItem = null;
 
             // 設定一覧から削除
             _presets.Remove(preset);
-
-            // JSONファイルに保存
-            _presetStorage.Save(_presets);
 
             // 画面を更新
             PresetComboBox.Items.Refresh();
